@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Polyglot.Maui.Demo.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:polyglot="clr-namespace:Polyglot.Maui;assembly=Polyglot.Maui"
+    xmlns:viewModels="clr-namespace:Polyglot.Maui.Demo"
+    x:DataType="viewModels:MainPageViewModel">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="12">
+            <Label FontSize="24" Text="Localization demo" />
+            <Label Text="Switch languages and compare the three examples below." />
+            <Picker
+                Title="{polyglot:Translate SelectLanguage}"
+                ItemsSource="{Binding Languages}"
+                SelectedItem="{Binding SelectedLanguage}" />
+
+            <Label FontAttributes="Bold" Text="1. XAML translation: automatic" />
+            <Label Text="The binding listens directly to the resource provider." />
+            <Label FontSize="20" Text="{polyglot:Translate Welcome}" />
+
+            <Label FontAttributes="Bold" Text="2. View model: with PropertyChanged" />
+            <Label Text="A formatted greeting combines a translation with a name. The view model receives CultureChangedMessage and raises PropertyChanged." />
+            <Label FontSize="20" Text="{Binding GreetingWithNotification}" />
+
+            <Label FontAttributes="Bold" Text="3. View model: without PropertyChanged" />
+            <Label Text="This uses the same translated greeting, but deliberately sends no notification. The displayed value stays in its initial language after switching." />
+            <Label FontSize="20" Text="{Binding GreetingWithoutNotification}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
