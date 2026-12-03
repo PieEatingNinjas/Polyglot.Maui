@@ -1,76 +1,78 @@
+![Polyglot.Maui logo](https://raw.githubusercontent.com/PieEatingNinjas/Polyglot.Maui/main/assets/logo.png)
+
 # Polyglot.Maui
 
-This solution contains the `Polyglot` localization core, the `Polyglot.Maui`
-integration, and a small .NET MAUI demo with English and French resources.
+Runtime localization for .NET MAUI apps, with automatically updating XAML
+bindings and notifications for view models.
 
-The demo contrasts three bindings when you change the language:
+## Features
 
-1. `Translate` in XAML updates automatically because it binds to the resource
-   provider.
-2. A view-model property formats a translated greeting with a name. It updates
-   because the view model receives `CultureChangedMessage` and raises
-   `PropertyChanged`.
-3. The same greeting without that notification deliberately remains displayed
-   in its initial language. Its getter would return the new translation if
-   re-evaluated, but the binding has not been told to read it again.
+- Look up strings from your app's `.resx` resources.
+- Update XAML translations when the culture changes.
+- Notify view models using CommunityToolkit.Mvvm messaging.
+- Persist and restore the user's culture with MAUI Preferences.
 
-The selected culture is persisted using MAUI Preferences. The explanatory
-labels are intentionally in English so the behavior remains clear while
-switching languages.
+## Requirements
 
-## Register localization
+- .NET 11 and .NET MAUI 11.
+- Android, iOS, Mac Catalyst, or Windows. The package targets `net11.0` and
+  uses MAUI's platform implementations.
 
-Register the app's resource manager before loading localized XAML:
+## Installation and setup
+
+```sh
+dotnet add package Polyglot.Maui
+```
+
+Create `.resx` resource files and register their generated resource manager
+before loading localized XAML:
 
 ```csharp
 using Polyglot.Maui;
+using YourApp.Resources.Strings;
 
 builder.Services.AddPolyglot(AppResources.ResourceManager);
 ```
 
-This registers `ILocalizedResourcesProvider` and `ILocalizationManager` as
-singletons and registers `WeakReferenceMessenger.Default` as `IMessenger` if
-none is already registered. Register a custom `IMessenger` before calling
-`AddPolyglot` if the app uses a different messenger.
+Restore the culture at startup, before creating pages that use translations:
 
-Inject `ILocalizationManager` and call `RestorePreviousCulture` when the app
-starts. After restoring or changing the culture, the manager updates the
-resource provider and sends `CultureChangedMessage` on the UI thread.
-View models can inject the same `IMessenger` and register as
-`IRecipient<CultureChangedMessage>`, as the demo does. The message carries the
-new `CultureInfo` in its `Value` property. A VM still needs to raise
-`PropertyChanged` for its own computed properties; XAML `Translate` bindings
-update independently through the provider. Weak registration avoids retaining
-recipients, but an inactive recipient that is still alive should unregister if
-it must stop receiving messages.
+```csharp
+using System.Globalization;
+using Polyglot;
 
-## Build the demo
-
-On macOS, build the Mac Catalyst target:
-
-```sh
-dotnet build Demo/Polyglot.Maui.Demo.csproj --framework net11.0-maccatalyst
+localizationManager.RestorePreviousCulture(CultureInfo.GetCultureInfo("en-US"));
 ```
 
-The MAUI projects also target Android and iOS, with Windows included when
-building on Windows.
+Here `localizationManager` is an injected `ILocalizationManager`. Change the
+language with `localizationManager.UpdateUserCulture(CultureInfo.GetCultureInfo("fr-FR"))`.
+The chosen culture is saved to MAUI Preferences. Missing resource keys fall
+back to the key itself.
 
-## Run the localization binding test
+## XAML translations
 
-```sh
-dotnet test Polyglot.Tests/Polyglot.Tests.csproj
+Declare the namespace and use a resource key:
+
+```xml
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:polyglot="clr-namespace:Polyglot.Maui;assembly=Polyglot.Maui">
+    <Label Text="{polyglot:Translate Welcome}" />
+</ContentPage>
 ```
 
-The test exercises the MAUI binding engine with multiple resource keys and
-verifies that both change when the culture is switched and restored.
+The binding updates automatically when the culture changes.
 
-## Create NuGet packages
+## View models
 
-```sh
-dotnet pack Polyglot/Polyglot.csproj --configuration Release
-dotnet pack Polyglot.Maui/Polyglot.Maui.csproj --configuration Release
-```
+Inject `ILocalizedResourcesProvider` to read translations and `IMessenger` to
+receive `CultureChangedMessage`. The message's `Value` contains the new
+`CultureInfo`. Raise `PropertyChanged` for computed properties that depend on
+translated strings; unlike XAML `Translate` bindings, they do not update by
+themselves. Unregister an inactive recipient if it must stop receiving
+messages, even when using weak registration.
 
-Both libraries target .NET 11 and currently use version `0.1.0`. Packages are
-created locally under each project's `bin/Release` directory; publishing is
-intentionally not configured.
+`AddPolyglot` registers `WeakReferenceMessenger.Default` if no `IMessenger`
+is already registered. Register your own messenger first to use it instead.
+
+## License
+
+[MIT](LICENSE)

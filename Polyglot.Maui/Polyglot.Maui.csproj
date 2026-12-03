@@ -1,9 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net11.0-android</TargetFrameworks>
-		<TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net11.0-ios;net11.0-maccatalyst</TargetFrameworks>
-		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
+		<TargetFramework>net11.0</TargetFramework>
 
 		<UseMaui>true</UseMaui>
 		<SingleProject>true</SingleProject>
@@ -13,26 +11,35 @@
 		<PackageId>Polyglot.Maui</PackageId>
 		<Version>0.1.0</Version>
 		<Authors>PieEatingNinjas</Authors>
-		<Description>.NET MAUI integration for the Polyglot localization library.</Description>
+		<Description>Runtime localization for .NET MAUI apps, with automatically updating XAML bindings and notifications for view models.</Description>
 		<PackageTags>localization;dotnet;maui</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
-		<RepositoryUrl>https://github.com/PieEatingNinjas/MVVM-pattern-.NET-MAUI</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<RepositoryUrl>https://github.com/PieEatingNinjas/Polyglot.Maui</RepositoryUrl>
+		<PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageIcon>assets/logo.png</PackageIcon>
+		<TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludePolyglotCore</TargetsForTfmSpecificBuildOutput>
 
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
-		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Polyglot\Polyglot.csproj" />
+		<ProjectReference Include="..\Polyglot\Polyglot.csproj" PrivateAssets="all" />
 		<None Include="../README.md" Pack="true" PackagePath="\" />
+		<None Include="../assets/logo.png" Pack="true" PackagePath="assets/" />
 	</ItemGroup>
+
+	<Target Name="IncludePolyglotCore" DependsOnTargets="ResolveReferences">
+		<ItemGroup>
+			<_PolyglotCoreAssembly Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Filename)' == 'Polyglot' And '%(ReferenceCopyLocalPaths.Extension)' == '.dll'" />
+			<BuildOutputInPackage Include="@(_PolyglotCoreAssembly)" />
+		</ItemGroup>
+		<Error Condition="'@(_PolyglotCoreAssembly)' == ''" Text="The Polyglot core assembly was not found for packaging." />
+	</Target>
 
 </Project>

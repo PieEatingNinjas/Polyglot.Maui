@@ -4,20 +4,12 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <IsPackable>true</IsPackable>
-    <PackageId>Polyglot</PackageId>
+    <IsPackable>false</IsPackable>
     <Version>0.1.0</Version>
-    <Authors>PieEatingNinjas</Authors>
-    <Description>Core localization abstractions and resource lookup for .NET applications.</Description>
-    <PackageTags>localization;dotnet</PackageTags>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <RepositoryUrl>https://github.com/PieEatingNinjas/MVVM-pattern-.NET-MAUI</RepositoryUrl>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <None Include="../README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>
