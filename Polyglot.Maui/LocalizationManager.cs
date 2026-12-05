@@ -24,6 +24,9 @@ public sealed class LocalizationManager : ILocalizationManager
     public void RestorePreviousCulture(CultureInfo? defaultCulture = null)
         => SetCulture(GetUserCulture(defaultCulture));
 
+    public bool HasUserCulturePreference()
+        => Preferences.Default.ContainsKey(UserCulturePreferenceKey);
+
     public CultureInfo GetUserCulture(CultureInfo? defaultCulture = null)
     {
         if (_currentCulture is not null)

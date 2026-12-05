@@ -15,6 +15,31 @@ namespace Polyglot.Tests;
 public class CultureChangedMessageTests
 {
     [Fact]
+    public void UserCulturePreferenceReportsWhetherThePreferenceKeyExists()
+    {
+        try
+        {
+            Preferences.Default.Clear();
+            var resources = new LocalizedResourcesProvider(CreateResourceManager());
+            ILocalizationManager manager = new LocalizationManager(resources, new WeakReferenceMessenger());
+
+            Assert.False(manager.HasUserCulturePreference());
+            manager.GetUserCulture(CultureInfo.GetCultureInfo("en-US"));
+            Assert.False(manager.HasUserCulturePreference());
+
+            Preferences.Default.Set("Polyglot.UserCulture", "");
+            Assert.True(manager.HasUserCulturePreference());
+
+            Preferences.Default.Remove("Polyglot.UserCulture");
+            Assert.False(manager.HasUserCulturePreference());
+        }
+        finally
+        {
+            Preferences.Default.Clear();
+        }
+    }
+
+    [Fact]
     public void AddPolyglotRegistersTheDefaultMessengerUnlessOneAlreadyExists()
     {
         var resources = CreateResourceManager();
@@ -47,12 +72,14 @@ public class CultureChangedMessageTests
             var manager = provider.GetRequiredService<ILocalizationManager>();
             var resources = provider.GetRequiredService<ILocalizedResourcesProvider>();
             var viewModel = new MainPageViewModel(manager, resources, messenger);
+            Assert.False(viewModel.HasUserCulturePreference);
             var notifiedProperties = new List<string?>();
             viewModel.PropertyChanged += (_, e) => notifiedProperties.Add(e.PropertyName);
             var recipient = new MessageRecipient(resources);
             messenger.Register<CultureChangedMessage>(recipient);
 
             manager.RestorePreviousCulture(CultureInfo.GetCultureInfo("en-US"));
+            Assert.False(manager.HasUserCulturePreference());
             Assert.Empty(recipient.Received);
             MainThread.Pending.Dequeue()();
             Assert.Equal(("en-US", "Welcome to Polyglot!"), Assert.Single(recipient.Received));
@@ -61,6 +88,9 @@ public class CultureChangedMessageTests
 
             notifiedProperties.Clear();
             viewModel.SelectedLanguage = "fr-FR";
+            Assert.True(manager.HasUserCulturePreference());
+            Assert.True(viewModel.HasUserCulturePreference);
+            Assert.Contains(nameof(viewModel.HasUserCulturePreference), notifiedProperties);
             Assert.Single(recipient.Received);
             Assert.DoesNotContain(nameof(viewModel.GreetingWithNotification), notifiedProperties);
             MainThread.Pending.Dequeue()();

@@ -27,8 +27,11 @@ public sealed class MainPageViewModel : INotifyPropertyChanged, IRecipient<Cultu
             _selectedLanguage = value;
             OnPropertyChanged();
             _localizationManager.UpdateUserCulture(CultureInfo.GetCultureInfo(value));
+            OnPropertyChanged(nameof(HasUserCulturePreference));
         }
     }
+
+    public bool HasUserCulturePreference => _localizationManager.HasUserCulturePreference();
 
     public string GreetingWithNotification => string.Format(_resources["Greeting"], "Alex");
 
