@@ -14,6 +14,7 @@
                 Title="{polyglot:Translate SelectLanguage}"
                 ItemsSource="{Binding Languages}"
                 SelectedItem="{Binding SelectedLanguage}" />
+            <Label Text="{Binding HasUserCulturePreference, StringFormat='Saved language preference: {0}'}" />
 
             <Label FontAttributes="Bold" Text="1. XAML translation: automatic" />
             <Label Text="The binding listens directly to the resource provider." />

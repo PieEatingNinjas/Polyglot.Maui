@@ -48,6 +48,10 @@ language with `localizationManager.UpdateUserCulture(CultureInfo.GetCultureInfo(
 The chosen culture is saved to MAUI Preferences. Missing resource keys fall
 back to the key itself.
 
+Call `localizationManager.HasUserCulturePreference()` to check whether a
+culture preference has been saved. Restoring a default culture does not save
+a preference.
+
 ## XAML translations
 
 Declare the namespace and use a resource key:

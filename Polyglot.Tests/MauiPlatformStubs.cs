@@ -17,7 +17,11 @@ public static class TestPreferences
 
         public string Get(string key, string defaultValue) => _values.GetValueOrDefault(key, defaultValue);
 
+        public bool ContainsKey(string key) => _values.ContainsKey(key);
+
         public void Set(string key, string value) => _values[key] = value;
+
+        public void Remove(string key) => _values.Remove(key);
 
         public void Clear() => _values.Clear();
     }
