@@ -12,17 +12,30 @@ bindings and notifications for view models.
 - Notify view models using CommunityToolkit.Mvvm messaging.
 - Persist and restore the user's culture with MAUI Preferences.
 
-## Requirements
+## Packages and requirements
 
-- .NET 11 and .NET MAUI 11.
-- Android, iOS, Mac Catalyst, or Windows. The package targets `net11.0` and
-  uses MAUI's platform implementations.
+- `Polyglot.Abstractions` targets .NET 11 and contains the localization interfaces,
+  resource provider, and culture change message. It does not depend on MAUI.
+- `Polyglot.Maui` targets .NET 11 and requires .NET MAUI 11. It provides
+  MAUI integration for Android, iOS, Mac Catalyst, and Windows, and depends
+  on `Polyglot.Abstractions`.
 
 ## Installation and setup
 
 ```sh
 dotnet add package Polyglot.Maui
 ```
+
+For a platform-independent project, such as a view model library, install
+`Polyglot.Abstractions` instead:
+
+```sh
+dotnet add package Polyglot.Abstractions
+```
+
+The public namespace remains `Polyglot`. Applications upgrading
+`Polyglot.Maui` receive `Polyglot.Abstractions` as a transitive dependency; no
+namespace changes are needed.
 
 Create `.resx` resource files and register their generated resource manager
 before loading localized XAML:

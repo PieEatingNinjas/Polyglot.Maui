@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <PackageId>Polyglot.Abstractions</PackageId>
+    <AssemblyName>Polyglot</AssemblyName>
+    <Version>0.1.0</Version>
+    <Authors>PieEatingNinjas</Authors>
+    <Description>Localization abstractions and resource access for .NET applications and view models.</Description>
+    <PackageTags>localization;dotnet;mvvm</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/PieEatingNinjas/Polyglot.Maui</RepositoryUrl>
+    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>assets/logo.png</PackageIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <None Update="README.md" Pack="true" PackagePath="\" />
+    <None Include="../assets/logo.png" Pack="true" PackagePath="assets/" />
+  </ItemGroup>
+
+</Project>

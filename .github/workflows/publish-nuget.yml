@@ -1,4 +1,4 @@
-name: Publish NuGet package
+name: Publish NuGet packages
 
 on:
   push:
@@ -11,7 +11,7 @@ on:
         required: true
         type: string
       publish:
-        description: Publish the package to nuget.org
+        description: Publish the packages to nuget.org
         required: true
         default: false
         type: boolean
@@ -84,13 +84,19 @@ jobs:
       - name: Run tests
         run: dotnet test Polyglot.Tests/Polyglot.Tests.csproj -c Release
 
-      - name: Pack library
+      - name: Pack libraries
         env:
           PACKAGE_VERSION: ${{ steps.version.outputs.version }}
         run: |
+          dotnet pack Polyglot.Abstractions/Polyglot.Abstractions.csproj -c Release -p:Version="$PACKAGE_VERSION" -o artifacts
           dotnet pack Polyglot.Maui/Polyglot.Maui.csproj -c Release -p:Version="$PACKAGE_VERSION" -o artifacts
 
-      - name: Upload package
+      - name: Verify packages
+        env:
+          PACKAGE_VERSION: ${{ steps.version.outputs.version }}
+        run: python3 eng/verify-packages.py artifacts "$PACKAGE_VERSION"
+
+      - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
           name: nuget-packages
@@ -117,9 +123,10 @@ jobs:
         with:
           user: ${{ secrets.NUGET_USER }}
 
-      - name: Push package
+      - name: Push packages
         env:
           PACKAGE_VERSION: ${{ needs.pack.outputs.version }}
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
+          dotnet nuget push "artifacts/Polyglot.Abstractions.$PACKAGE_VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
           dotnet nuget push "artifacts/Polyglot.Maui.$PACKAGE_VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
