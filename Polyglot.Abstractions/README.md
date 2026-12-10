@@ -1,6 +1,6 @@
 # Polyglot.Abstractions
 
-MAUI-independent localization types for .NET 11 projects and view models.
+Independent localization types for .NET 11 projects and view models.
 
 ```sh
 dotnet add package Polyglot.Abstractions
@@ -8,7 +8,7 @@ dotnet add package Polyglot.Abstractions
 
 Use the `Polyglot` namespace to access `ILocalizationManager`,
 `ILocalizedResourcesProvider`, `LocalizedResourcesProvider`, and
-`CultureChangedMessage`. The package depends on CommunityToolkit.Mvvm, not MAUI.
+`CultureChangedMessage`. The package depends on CommunityToolkit.Mvvm.
 
 For MAUI integration, install `Polyglot.Maui` in the application project.
 It supplies the localization manager, service registration, and XAML bindings,
