@@ -65,7 +65,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Polyglot\Polyglot.csproj" />
+		<ProjectReference Include="..\Polyglot.Abstractions\Polyglot.Abstractions.csproj" />
 		<ProjectReference Include="..\Polyglot.Maui\Polyglot.Maui.csproj" />
 	</ItemGroup>
 

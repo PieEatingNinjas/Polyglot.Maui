@@ -19,8 +19,6 @@
 		<PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageIcon>assets/logo.png</PackageIcon>
-		<TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludePolyglotCore</TargetsForTfmSpecificBuildOutput>
-
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -29,17 +27,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Polyglot\Polyglot.csproj" PrivateAssets="all" />
+		<ProjectReference Include="..\Polyglot.Abstractions\Polyglot.Abstractions.csproj" />
 		<None Include="../README.md" Pack="true" PackagePath="\" />
 		<None Include="../assets/logo.png" Pack="true" PackagePath="assets/" />
 	</ItemGroup>
-
-	<Target Name="IncludePolyglotCore" DependsOnTargets="ResolveReferences">
-		<ItemGroup>
-			<_PolyglotCoreAssembly Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Filename)' == 'Polyglot' And '%(ReferenceCopyLocalPaths.Extension)' == '.dll'" />
-			<BuildOutputInPackage Include="@(_PolyglotCoreAssembly)" />
-		</ItemGroup>
-		<Error Condition="'@(_PolyglotCoreAssembly)' == ''" Text="The Polyglot core assembly was not found for packaging." />
-	</Target>
 
 </Project>
